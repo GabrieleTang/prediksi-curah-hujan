@@ -1,0 +1,21 @@
+============================================================
+HASIL EVALUASI MODEL RANDOM FOREST
+PREDIKSI CURAH HUJAN
+============================================================
+
+REGRESSION METRICS:
+  MSE : 62.5510
+  RMSE: 7.9089 mm
+  MAE : 4.1691 mm
+  R2  : 0.5451
+
+CLASSIFICATION METRICS:
+  Accuracy: 0.8995
+
+CONFUSION MATRIX:
+  [[134, 61]
+   [15, 546]]
+
+ANALISIS:
+  Status Model: BAIK
+  Rekomendasi: Model layak digunakan dengan catatan perlu monitoring

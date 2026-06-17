@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Curah Hujan | AI Smart Solution</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🌧️</span>
+                    <span class="logo-text">AI Smart Solution</span>
+                </div>
+                <h1>Prediksi Curah Hujan</h1>
+                <p class="subtitle">Powered by Random Forest Algorithm</p>
+                <div class="badge">
+                    <span>📍 BMKG Staklim Malang, Jawa Timur</span>
+                    <span>📅 Data 2016-2026</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Form Input -->
+            <div class="card form-card">
+                <h2>
+                    <span class="card-icon">📊</span>
+                    Parameter Cuaca
+                </h2>
+                <form method="POST" action="/predict" id="predictionForm">
+                    <div class="form-group">
+                        <label>
+                            <span class="label-icon">🌡️</span>
+                            Suhu Minimum (TN)
+                        </label>
+                        <input type="number" step="0.1" name="tn" 
+                               value="{{ tn if tn else '20.5' }}" 
+                               placeholder="Contoh: 20.5" required>
+                        <small>Rentang normal: 15 - 25 °C</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <span class="label-icon">🔥</span>
+                            Suhu Maksimum (TX)
+                        </label>
+                        <input type="number" step="0.1" name="tx" 
+                               value="{{ tx if tx else '27.0' }}" 
+                               placeholder="Contoh: 27.0" required>
+                        <small>Rentang normal: 22 - 32 °C</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <span class="label-icon">📊</span>
+                            Suhu Rata-rata (TAVG)
+                        </label>
+                        <input type="number" step="0.1" name="tavg" 
+                               value="{{ tavg if tavg else '23.5' }}" 
+                               placeholder="Contoh: 23.5" required>
+                        <small>Rentang normal: 18 - 28 °C</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <span class="label-icon">💧</span>
+                            Kelembaban Rata-rata (RH_AVG)
+                        </label>
+                        <input type="number" step="0.1" name="rh_avg" 
+                               value="{{ rh_avg if rh_avg else '85.0' }}" 
+                               placeholder="Contoh: 85.0" required>
+                        <small>Rentang normal: 50 - 100 %</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <span class="label-icon">💨</span>
+                            Kecepatan Angin Rata-rata (FF_AVG)
+                        </label>
+                        <input type="number" step="0.1" name="ff_avg" 
+                               value="{{ ff_avg if ff_avg else '0.8' }}" 
+                               placeholder="Contoh: 0.8" required>
+                        <small>Rentang normal: 0 - 2 m/s</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span>🔮</span> Prediksi Sekarang
+                    </button>
+                </form>
+            </div>
+
+            <!-- Result Section -->
+            <div class="card result-card">
+                <h2>
+                    <span class="card-icon">📈</span>
+                    Hasil Prediksi
+                </h2>
+                
+                {% if prediction %}
+                <div class="result-box" style="border-top: 4px solid {{ color }};">
+                    <div class="rain-icon" style="font-size: 64px;">{{ icon }}</div>
+                    
+                    <div class="rainfall-value">
+                        <div class="value-large">{{ prediction }}</div>
+                        <div class="unit">mm</div>
+                    </div>
+                    
+                    <div class="status-badge" style="background: {{ color }}20; color: {{ color }};">
+                        {{ status }}
+                    </div>
+                    
+                    <div class="advice-box">
+                        <span class="advice-icon">💡</span>
+                        <span class="advice-text">{{ saran }}</span>
+                    </div>
+                </div>
+                
+                <!-- Summary of Input -->
+                <div class="input-summary">
+                    <h3>Parameter yang dimasukkan:</h3>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">TN:</span>
+                            <span class="summary-value">{{ tn }} °C</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">TX:</span>
+                            <span class="summary-value">{{ tx }} °C</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">TAVG:</span>
+                            <span class="summary-value">{{ tavg }} °C</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">RH_AVG:</span>
+                            <span class="summary-value">{{ rh_avg }} %</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">FF_AVG:</span>
+                            <span class="summary-value">{{ ff_avg }} m/s</span>
+                        </div>
+                    </div>
+                </div>
+                
+                {% elif error %}
+                <div class="error-box">
+                    <div class="error-icon">⚠️</div>
+                    <div class="error-message">{{ error }}</div>
+                    <p>Silakan periksa kembali input Anda dan coba lagi.</p>
+                </div>
+                
+                {% else %}
+                <div class="empty-box">
+                    <div class="empty-icon">📝</div>
+                    <h3>Belum ada prediksi</h3>
+                    <p>Masukkan parameter cuaca di sebelah kiri<br>dan klik "Prediksi Sekarang"</p>
+                </div>
+                {% endif %}
+
+                <!-- Info Section -->
+                <div class="info-section">
+                    <h3>ℹ️ Tentang Sistem</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Model:</span>
+                            <span class="info-value">Random Forest Regressor</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Akurasi:</span>
+                            <span class="info-value">85.4% (klasifikasi)</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Data Latih:</span>
+                            <span class="info-value">2.800+ sampel harian</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Threshold:</span>
+                            <span class="info-value">>1 mm = Hujan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 AI Smart Solution - Project Berbasis AI</p>
+            <p>Sumber data: BMKG Stasiun Klimatologi Jawa Timur (Malang)</p>
+        </footer>
+    </div>
+</body>
+</html>
